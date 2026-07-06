@@ -1,0 +1,19 @@
+{
+  "name": "techeande-telcobot-ai",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@10.9.0",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "check:node": "node --version && npm --version",
+    "frontend:install": "npm --prefix frontend ci --no-audit --no-fund --progress=false",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:lint": "npm --prefix frontend run lint",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  }
+}
