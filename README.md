@@ -1,63 +1,57 @@
 # Techeande TelcoBot AI
 
-Plataforma omnicanal de atencion al cliente para empresas de telecomunicaciones. Incluye un dashboard administrativo en Next.js, un webchat para clientes, backend FastAPI, autenticacion JWT, tickets, clientes, conversaciones, auditoria, integracion opcional con OpenAI y webhook para WhatsApp Cloud API.
+<p align="center">
+  <strong>Plataforma omnicanal de atencion al cliente para telecomunicaciones con dashboard administrativo, webchat, FastAPI, PostgreSQL + pgvector e integracion opcional con OpenAI y WhatsApp Cloud API.</strong>
+</p>
 
-La aplicacion esta preparada para correr localmente con Docker y para desplegarse en Vercel como monorepo usando Services: un servicio `frontend` en Next.js y un servicio `backend` en FastAPI, definidos desde el `vercel.json` raiz.
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs">
+  <img alt="React" src="https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL%20%2B%20pgvector-16-4169e1?style=for-the-badge&logo=postgresql&logoColor=white">
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-ready-black?style=for-the-badge&logo=vercel">
+</p>
 
-## Contenido
+![Dashboard de Techeande TelcoBot AI](Images/TelcoBot.PNG)
+
+## Resumen
+
+Techeande TelcoBot AI es una aplicacion full-stack para gestionar conversaciones de clientes telco desde webchat y WhatsApp. El sistema combina un panel operativo para agentes y supervisores, una API backend segura, persistencia transaccional, base de conocimiento con soporte RAG y automatizacion con IA cuando se configura `OPENAI_API_KEY`.
+
+El proyecto esta preparado para desarrollo local con Docker Compose y despliegue en Vercel como monorepo usando Services: `frontend` en Next.js y `backend` en FastAPI.
+
+## Tabla de Contenido
 
 - [Caracteristicas](#caracteristicas)
+- [Stack Tecnico](#stack-tecnico)
 - [Arquitectura](#arquitectura)
-- [Stack tecnico](#stack-tecnico)
-- [Estructura del repositorio](#estructura-del-repositorio)
+- [Estructura del Proyecto](#estructura-del-proyecto)
 - [Requisitos](#requisitos)
-- [Variables de entorno](#variables-de-entorno)
-- [Ejecucion local](#ejecucion-local)
+- [Inicio Rapido](#inicio-rapido)
+- [Variables de Entorno](#variables-de-entorno)
 - [Despliegue en Vercel](#despliegue-en-vercel)
-- [Scripts disponibles](#scripts-disponibles)
-- [API principal](#api-principal)
-- [Checklist de produccion](#checklist-de-produccion)
-- [Documentacion adicional](#documentacion-adicional)
+- [Scripts](#scripts)
+- [API Principal](#api-principal)
+- [Seguridad](#seguridad)
+- [Checklist de Produccion](#checklist-de-produccion)
+- [Documentacion](#documentacion)
 
 ## Caracteristicas
 
 - Dashboard administrativo con metricas, conversaciones, tickets, clientes, base de conocimiento y configuracion del bot.
-- Webchat cliente embebible con modo demo cuando el backend no esta disponible.
-- Backend FastAPI con rutas REST para autenticacion, administracion, webchat y WhatsApp.
-- Autenticacion con JWT y autorizacion por roles (`admin`, `supervisor`, `agent`, `analyst`, `bot`).
-- Persistencia en PostgreSQL con soporte pgvector para busqueda semantica.
-- Orquestador IA para clasificacion de intenciones telco: soporte tecnico, facturacion, ventas, retencion, seguimiento de tickets, seguridad y consultas generales.
-- Guardrails para datos sensibles, acciones que requieren validacion humana y deteccion basica de riesgo.
-- Auditoria de acciones sensibles.
-- Seed de datos demo para levantar el entorno rapidamente.
+- Webchat cliente con experiencia demo si el backend no esta disponible.
+- Backend FastAPI con endpoints REST para autenticacion, administracion, chat web y WhatsApp.
+- Autenticacion JWT y autorizacion basada en roles.
+- Persistencia en PostgreSQL con extension pgvector para busqueda semantica.
+- Orquestador IA para clasificar intenciones telco: facturacion, soporte tecnico, ventas, retencion, tickets, seguridad y consultas generales.
+- Guardrails para informacion sensible y acciones que requieren validacion humana.
+- Auditoria de acciones operativas y cambios relevantes.
+- Integracion opcional con OpenAI para respuestas y embeddings.
+- Webhook listo para WhatsApp Cloud API.
 - Docker Compose para desarrollo full-stack.
-- Configuracion lista para despliegue Vercel por servicio.
+- Configuracion preparada para Vercel Services y despliegue alternativo por proyectos separados.
 
-## Arquitectura
-
-```text
-Cliente / Operador
-       |
-       v
-Frontend Next.js
-Dashboard + WebChat
-       |
-       v
-Backend FastAPI
-Auth, Admin API, Chat API, WhatsApp Webhook
-       |
-       v
-PostgreSQL + pgvector
-Clientes, conversaciones, tickets, conocimiento, auditoria
-       |
-       v
-OpenAI API opcional
-Clasificacion, respuestas y embeddings
-```
-
-El frontend consume la API definida por `NEXT_PUBLIC_API_URL`. Si esa variable no esta configurada o la API no responde, el dashboard y el webchat usan datos demo para que la interfaz siga siendo navegable.
-
-## Stack tecnico
+## Stack Tecnico
 
 | Capa | Tecnologia |
 | --- | --- |
@@ -66,10 +60,42 @@ El frontend consume la API definida por `NEXT_PUBLIC_API_URL`. Si esa variable n
 | Base de datos | PostgreSQL 16 + pgvector |
 | IA | OpenAI API opcional |
 | Canales | Webchat y WhatsApp Cloud API |
-| Infra local | Docker Compose |
-| Deploy | Vercel para frontend y backend serverless |
+| Desarrollo local | Docker Compose |
+| Deploy | Vercel Services |
 
-## Estructura del repositorio
+## Arquitectura
+
+```text
+Usuario / Agente
+      |
+      v
+Frontend Next.js
+Dashboard administrativo + Webchat
+      |
+      v
+Backend FastAPI
+Auth, Admin API, Chat API, WhatsApp Webhook
+      |
+      v
+PostgreSQL + pgvector
+Clientes, conversaciones, mensajes, tickets, conocimiento, auditoria
+      |
+      v
+OpenAI API opcional
+Clasificacion, generacion de respuesta y embeddings
+```
+
+Flujo general:
+
+1. El cliente escribe por webchat o WhatsApp.
+2. El backend crea o reutiliza una conversacion.
+3. El mensaje se persiste como entrada del cliente.
+4. El orquestador clasifica la intencion y aplica guardrails.
+5. Si corresponde, consulta clientes, tickets, planes o base de conocimiento.
+6. El bot responde o deriva a humano cuando hay riesgo o accion sensible.
+7. El dashboard muestra cola, metricas, conversaciones y tickets.
+
+## Estructura del Proyecto
 
 ```text
 .
@@ -98,69 +124,35 @@ El frontend consume la API definida por `NEXT_PUBLIC_API_URL`. Si esa variable n
 |   |-- vercel.json
 |   `-- .env.example
 |-- docs/                  # Documentacion tecnica ampliada
-|-- scripts/               # Helpers PowerShell para Windows
+|-- Images/                # Capturas del producto
+|-- scripts/               # Helpers PowerShell
 |-- docker-compose.yml
 |-- package.json           # Scripts raiz
+|-- vercel.json            # Vercel Services
 |-- .env.example
 `-- README.md
 ```
 
 ## Requisitos
 
-Para desarrollo local:
+### Desarrollo local
 
 - Node.js 22 o superior.
 - npm 10 o superior.
-- Docker Desktop, si usaras `docker compose`.
+- Docker Desktop para ejecutar el stack completo.
 - Python 3.11+ si ejecutas el backend sin Docker.
-- Una base PostgreSQL con extension `vector` si no usas el servicio Docker incluido.
+- PostgreSQL con extension `vector` si no usas Docker Compose.
 
-Para despliegue:
+### Produccion
 
 - Cuenta de Vercel.
 - Base PostgreSQL administrada con soporte pgvector.
-- URL publica del backend para configurar `NEXT_PUBLIC_API_URL` en el frontend.
-- Credenciales de OpenAI y Meta WhatsApp solo si se usaran esas integraciones en produccion.
+- Secretos de produccion para JWT, OpenAI y WhatsApp si aplica.
+- Dominio o URL final para configurar CORS.
 
-## Variables de entorno
-
-### Frontend
-
-| Variable | Requerida | Descripcion | Ejemplo |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | No para demo, si para API real | URL base del backend FastAPI. Si queda vacia, el frontend usa rutas relativas y cae al modo demo cuando no haya API. | `https://techeande-api.vercel.app` |
-
-Archivo de referencia: `frontend/.env.example`.
-
-### Backend
-
-| Variable | Requerida | Descripcion |
-| --- | --- | --- |
-| `APP_NAME` | No | Nombre visible del servicio. |
-| `ENVIRONMENT` | No | Entorno de ejecucion: `development`, `staging` o `production`. |
-| `SECRET_KEY` | Si | Secreto largo para firmar JWT. Cambiar siempre en produccion. |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Duracion de sesiones JWT. |
-| `CORS_ORIGINS` | Si | Origenes permitidos separados por coma. Debe incluir el dominio Vercel del frontend. |
-| `DATABASE_URL` | Si | Cadena SQLAlchemy para PostgreSQL con psycopg. |
-| `SEED_DEMO_DATA` | No | `true` crea datos demo al iniciar. En produccion usar `false` despues de la carga inicial. |
-| `OPENAI_API_KEY` | No | Activa respuestas y embeddings con OpenAI. Sin key, la demo usa respuestas deterministicas. |
-| `OPENAI_MODEL` | No | Modelo de chat/respuestas. |
-| `OPENAI_EMBEDDING_MODEL` | No | Modelo para embeddings RAG. |
-| `WHATSAPP_VERIFY_TOKEN` | Si para WhatsApp | Token usado por Meta para verificar el webhook. |
-| `WHATSAPP_ACCESS_TOKEN` | Si para WhatsApp | Token de acceso de WhatsApp Cloud API. |
-| `WHATSAPP_PHONE_NUMBER_ID` | Si para WhatsApp | ID del numero telefonico en Meta. |
-| `WHATSAPP_GRAPH_API_VERSION` | No | Version de Graph API. |
-
-Archivos de referencia:
-
-- `.env.example` para Docker Compose desde la raiz.
-- `backend/.env.example` para ejecutar o desplegar solo el backend.
-
-## Ejecucion local
+## Inicio Rapido
 
 ### Opcion recomendada: Docker Compose
-
-Desde la raiz del repositorio:
 
 ```powershell
 Copy-Item .env.example .env
@@ -169,10 +161,12 @@ docker compose up --build
 
 Servicios locales:
 
-- Frontend: `http://localhost:3000`
-- Backend: `http://localhost:8000`
-- Healthcheck: `http://localhost:8000/health`
-- PostgreSQL: `localhost:5432`
+| Servicio | URL |
+| --- | --- |
+| Frontend | `http://localhost:3000` |
+| Backend | `http://localhost:8000` |
+| Healthcheck | `http://localhost:8000/health` |
+| PostgreSQL | `localhost:5432` |
 
 Credenciales demo:
 
@@ -190,11 +184,9 @@ npm ci
 npm run dev
 ```
 
-Si no hay backend disponible, la UI entra en modo demo.
+Si la API no esta disponible, la interfaz usa datos demo para mantener navegable el panel.
 
 ### Backend sin Docker
-
-Requiere PostgreSQL con pgvector activo y `DATABASE_URL` configurado.
 
 ```powershell
 cd backend
@@ -205,39 +197,61 @@ pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-## Despliegue en Vercel
+## Variables de Entorno
 
-Este repositorio incluye un `vercel.json` raiz preparado para Vercel Services. Con este modo se despliega un solo proyecto Vercel y Vercel enruta internamente:
+### Frontend
 
-- `/api/*` hacia el servicio `backend`.
-- `/health` hacia el servicio `backend`.
-- El resto de rutas hacia el servicio `frontend`.
+| Variable | Requerida | Descripcion |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | No para demo, si para backend externo | URL base del backend. Si queda vacia, el frontend llama a `/api` en el mismo dominio. |
 
-Referencia oficial: [Vercel Services](https://vercel.com/docs/services).
-
-### 1. Preparar la base de datos
-
-Crear una base PostgreSQL administrada con soporte para pgvector y obtener `DATABASE_URL` en formato SQLAlchemy:
+Ejemplo:
 
 ```text
-postgresql+psycopg://USER:PASSWORD@HOST:PORT/DB_NAME
+NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-La base debe permitir:
+### Backend
 
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
+| Variable | Requerida | Descripcion |
+| --- | --- | --- |
+| `APP_NAME` | No | Nombre del servicio. |
+| `ENVIRONMENT` | No | Entorno de ejecucion. Usar `production` en despliegue real. |
+| `SECRET_KEY` | Si | Secreto para firmar tokens JWT. Debe ser largo y privado. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Duracion de sesiones. |
+| `CORS_ORIGINS` | Si | Origenes permitidos separados por coma. |
+| `DATABASE_URL` | Si | Cadena SQLAlchemy para PostgreSQL con psycopg. |
+| `SEED_DEMO_DATA` | No | Crea datos demo al iniciar si esta en `true`. |
+| `OPENAI_API_KEY` | No | Activa respuestas IA y embeddings. |
+| `OPENAI_MODEL` | No | Modelo usado por el orquestador IA. |
+| `OPENAI_EMBEDDING_MODEL` | No | Modelo usado para embeddings RAG. |
+| `WHATSAPP_VERIFY_TOKEN` | Si para WhatsApp | Token de verificacion del webhook. |
+| `WHATSAPP_ACCESS_TOKEN` | Si para WhatsApp | Token de WhatsApp Cloud API. |
+| `WHATSAPP_PHONE_NUMBER_ID` | Si para WhatsApp | ID del numero de WhatsApp en Meta. |
+| `WHATSAPP_GRAPH_API_VERSION` | No | Version de Graph API. |
+
+Ejemplo:
+
+```text
+APP_NAME=Techeande TelcoBot AI
+ENVIRONMENT=production
+SECRET_KEY=<valor-largo-y-aleatorio>
+ACCESS_TOKEN_EXPIRE_MINUTES=720
+CORS_ORIGINS=https://<tu-dominio>.vercel.app
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:PORT/DB_NAME
+SEED_DEMO_DATA=false
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-5.5
+OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+WHATSAPP_VERIFY_TOKEN=<token-webhook>
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_GRAPH_API_VERSION=v20.0
 ```
 
-### 2. Importar el repositorio
+## Despliegue en Vercel
 
-En Vercel:
-
-1. Crear un nuevo proyecto desde este repositorio.
-2. Mantener la raiz del repositorio como Root Directory.
-3. Vercel leera el `vercel.json` raiz y creara los servicios `frontend` y `backend`.
-
-Configuracion incluida:
+El repositorio incluye un `vercel.json` raiz con dos servicios:
 
 ```json
 {
@@ -255,96 +269,52 @@ Configuracion incluida:
 }
 ```
 
-### 3. Configurar variables de entorno
+Rutas configuradas:
 
-Configurar estas variables en el proyecto Vercel. Si Vercel permite asignarlas por servicio, las variables del backend deben ir al servicio `backend`; `NEXT_PUBLIC_API_URL` pertenece al servicio `frontend`.
+| Ruta publica | Servicio |
+| --- | --- |
+| `/api/*` | `backend` |
+| `/health` | `backend` |
+| `/*` | `frontend` |
 
-Backend:
+### Pasos
 
-```text
-APP_NAME=Techeande TelcoBot AI
-ENVIRONMENT=production
-SECRET_KEY=<valor-largo-y-aleatorio>
-ACCESS_TOKEN_EXPIRE_MINUTES=720
-CORS_ORIGINS=https://<tu-proyecto>.vercel.app
-DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:PORT/DB_NAME
-SEED_DEMO_DATA=false
-OPENAI_API_KEY=<opcional>
-OPENAI_MODEL=gpt-5.5
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-WHATSAPP_VERIFY_TOKEN=<token-webhook>
-WHATSAPP_ACCESS_TOKEN=<opcional>
-WHATSAPP_PHONE_NUMBER_ID=<opcional>
-WHATSAPP_GRAPH_API_VERSION=v20.0
-```
+1. Crear una base PostgreSQL administrada con soporte pgvector.
+2. Importar el repositorio en Vercel.
+3. Mantener la raiz del repositorio como Root Directory.
+4. Configurar variables de entorno.
+5. Desplegar.
+6. Validar `https://<tu-proyecto>.vercel.app/health`.
+7. Probar login y webchat.
 
-Frontend:
+Para Vercel Services en un solo dominio, puedes dejar:
 
 ```text
 NEXT_PUBLIC_API_URL=
 ```
 
-Con `NEXT_PUBLIC_API_URL` vacio, el frontend llama a `/api/...` en el mismo dominio y las rewrites del `vercel.json` envian esas peticiones al backend. Si despliegas el backend en otro dominio, usar:
+Asi el frontend llama a `/api/...` y Vercel enruta esas peticiones al backend. Si despliegas backend y frontend como proyectos separados, usa:
 
 ```text
 NEXT_PUBLIC_API_URL=https://<tu-backend>.vercel.app
+CORS_ORIGINS=https://<tu-frontend>.vercel.app
 ```
 
-### 4. Desplegar y validar
-
-Despues del deploy, validar:
-
-```text
-https://<tu-proyecto>.vercel.app/health
-https://<tu-proyecto>.vercel.app/
-https://<tu-proyecto>.vercel.app/chat
-```
-
-Probar login demo:
-
-```text
-Email: admin@techeande.demo
-Password: Demo12345!
-```
-
-### 5. Configurar WhatsApp Cloud API
-
-Webhook de verificacion y recepcion:
+Webhook de WhatsApp:
 
 ```text
 https://<tu-proyecto>.vercel.app/api/whatsapp/webhook
 ```
 
-Usar el mismo valor de `WHATSAPP_VERIFY_TOKEN` configurado en Vercel.
-
-### Alternativa: dos proyectos Vercel
-
-Si tu cuenta o flujo de trabajo no usa Vercel Services, tambien puedes desplegar dos proyectos desde el mismo repositorio:
-
-1. `techeande-backend` con Root Directory `backend`.
-2. `techeande-frontend` con Root Directory `frontend`.
-
-En ese modo, configurar en el frontend:
-
-```text
-NEXT_PUBLIC_API_URL=https://<tu-backend>.vercel.app
-```
-
-Y en el backend:
-
-```text
-CORS_ORIGINS=https://<tu-frontend>.vercel.app,https://<tu-dominio-produccion.com>
-```
-
-## Scripts disponibles
+## Scripts
 
 Desde la raiz:
 
-| Script | Descripcion |
+| Comando | Descripcion |
 | --- | --- |
 | `npm run check:node` | Muestra versiones de Node y npm. |
 | `npm run frontend:install` | Instala dependencias del frontend con `npm ci`. |
-| `npm run frontend:dev` | Levanta Next.js en modo desarrollo. |
+| `npm run frontend:dev` | Levanta Next.js en desarrollo. |
 | `npm run frontend:build` | Compila el frontend para produccion. |
 | `npm run frontend:lint` | Ejecuta ESLint en el frontend. |
 | `npm run docker:up` | Levanta todo el stack con Docker Compose. |
@@ -352,14 +322,14 @@ Desde la raiz:
 
 Desde `frontend`:
 
-| Script | Descripcion |
+| Comando | Descripcion |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo Next.js. |
 | `npm run build` | Build de produccion. |
 | `npm run start` | Servidor Next.js para build local. |
 | `npm run lint` | Lint con reglas Next.js y TypeScript. |
 
-## API principal
+## API Principal
 
 | Metodo | Ruta | Descripcion |
 | --- | --- | --- |
@@ -378,44 +348,47 @@ Desde `frontend`:
 | `PUT` | `/api/admin/bot-config/{key}` | Actualizar configuracion. |
 | `GET` | `/api/admin/audit-logs` | Auditoria. |
 | `POST` | `/api/chat/web/message` | Mensaje desde webchat. |
-| `GET` | `/api/whatsapp/webhook` | Verificacion Meta WhatsApp. |
-| `POST` | `/api/whatsapp/webhook` | Recepcion de mensajes WhatsApp. |
+| `GET` | `/api/whatsapp/webhook` | Verificacion de webhook de WhatsApp. |
+| `POST` | `/api/whatsapp/webhook` | Recepcion de mensajes de WhatsApp. |
 
-## Checklist de produccion
+## Seguridad
 
-- Cambiar `SECRET_KEY` por un valor largo y aleatorio.
-- Usar `ENVIRONMENT=production`.
-- Configurar `CORS_ORIGINS` con dominios reales, sin comodines.
-- Configurar `DATABASE_URL` de una base administrada con backups.
-- Confirmar soporte pgvector en la base.
-- Ejecutar seed demo solo si se necesitan datos iniciales; luego usar `SEED_DEMO_DATA=false`.
-- Configurar `NEXT_PUBLIC_API_URL` con la URL publica del backend.
-- Validar `/health` despues del deploy backend.
-- Probar login, carga de metricas y envio de mensaje webchat.
-- Configurar dominios personalizados si aplica.
-- Configurar WhatsApp Cloud API solo con tokens de produccion.
-- Rotar tokens y secretos antes de compartir el repositorio.
-- Activar monitoreo, logs y alertas en Vercel y en el proveedor de base de datos.
-- Evaluar migraciones con Alembic antes de cambios incompatibles de esquema.
+- No subir `.env`, `.vercel/`, tokens reales ni claves privadas al repositorio.
+- Cambiar `SECRET_KEY` antes de publicar el backend.
+- Limitar `CORS_ORIGINS` a dominios reales.
+- Usar `SEED_DEMO_DATA=false` en produccion despues de crear datos iniciales.
+- Enmascarar y proteger datos sensibles de clientes.
+- Mantener auditoria activa para acciones administrativas.
+- Rotar credenciales de OpenAI, WhatsApp y base de datos periodicamente.
+- Configurar backups automaticos en PostgreSQL.
 
-## Seguridad y datos sensibles
+## Checklist de Produccion
 
-- Los telefonos y correos se enmascaran en endpoints administrativos donde corresponde.
-- Operaciones sensibles generan auditoria.
-- Acciones como pagos, cancelaciones, descuentos y cambios de plan deben pasar por validacion humana.
-- No subir `.env`, `.vercel/`, claves privadas ni tokens reales al repositorio.
-- Para produccion, usar usuarios reales, politicas de rotacion de secretos y backups automatizados.
+- [ ] Base PostgreSQL administrada creada.
+- [ ] Extension `vector` disponible.
+- [ ] `DATABASE_URL` configurada.
+- [ ] `SECRET_KEY` reemplazada por un valor seguro.
+- [ ] `ENVIRONMENT=production`.
+- [ ] `CORS_ORIGINS` configurado con el dominio final.
+- [ ] `SEED_DEMO_DATA=false` despues de la carga inicial.
+- [ ] `NEXT_PUBLIC_API_URL` definido segun el modo de despliegue.
+- [ ] `/health` validado en produccion.
+- [ ] Login y webchat probados.
+- [ ] WhatsApp webhook validado en Meta si aplica.
+- [ ] Backups, logs y monitoreo activos.
 
-## Documentacion adicional
+## Documentacion
 
-- `docs/ARCHITECTURE.md`: arquitectura y flujo funcional.
-- `docs/API.md`: detalle de contratos API.
-- `docs/DATABASE.md`: modelo de datos y persistencia.
-- `docs/DEPLOYMENT.md`: despliegue Docker y operacion.
-- `docs/SECURITY.md`: notas de seguridad.
-- `docs/WHATSAPP_FLOW.md`: flujo de WhatsApp.
-- `docs/CONVERSATION_MODEL.md`: modelo conversacional.
+| Archivo | Contenido |
+| --- | --- |
+| `docs/ARCHITECTURE.md` | Arquitectura y flujo funcional. |
+| `docs/API.md` | Contratos API. |
+| `docs/DATABASE.md` | Modelo de datos y persistencia. |
+| `docs/DEPLOYMENT.md` | Despliegue y operacion. |
+| `docs/SECURITY.md` | Consideraciones de seguridad. |
+| `docs/WHATSAPP_FLOW.md` | Flujo WhatsApp Cloud API. |
+| `docs/CONVERSATION_MODEL.md` | Modelo conversacional. |
 
 ## Licencia
 
-Este proyecto se distribuye bajo la licencia incluida en `LICENSE`.
+Este proyecto se distribuye bajo la licencia incluida en [LICENSE](LICENSE).
