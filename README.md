@@ -2,7 +2,7 @@
 
 Plataforma omnicanal de atencion al cliente para empresas de telecomunicaciones. Incluye un dashboard administrativo en Next.js, un webchat para clientes, backend FastAPI, autenticacion JWT, tickets, clientes, conversaciones, auditoria, integracion opcional con OpenAI y webhook para WhatsApp Cloud API.
 
-La aplicacion esta preparada para correr localmente con Docker y para desplegarse en Vercel como monorepo usando dos proyectos: uno para `frontend` y otro para `backend`.
+La aplicacion esta preparada para correr localmente con Docker y para desplegarse en Vercel como monorepo usando Services: un servicio `frontend` en Next.js y un servicio `backend` en FastAPI, definidos desde el `vercel.json` raiz.
 
 ## Contenido
 
@@ -207,12 +207,13 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 ## Despliegue en Vercel
 
-Este repositorio es un monorepo. La forma mas estable es crear dos proyectos en Vercel desde el mismo repositorio:
+Este repositorio incluye un `vercel.json` raiz preparado para Vercel Services. Con este modo se despliega un solo proyecto Vercel y Vercel enruta internamente:
 
-1. `techeande-backend` con root directory `backend`.
-2. `techeande-frontend` con root directory `frontend`.
+- `/api/*` hacia el servicio `backend`.
+- `/health` hacia el servicio `backend`.
+- El resto de rutas hacia el servicio `frontend`.
 
-Los archivos `backend/vercel.json` y `frontend/vercel.json` ya incluyen la configuracion base para cada servicio.
+Referencia oficial: [Vercel Services](https://vercel.com/docs/services).
 
 ### 1. Preparar la base de datos
 
@@ -228,20 +229,44 @@ La base debe permitir:
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-### 2. Desplegar backend en Vercel
+### 2. Importar el repositorio
 
 En Vercel:
 
-1. Importar el repositorio.
-2. Elegir `backend` como Root Directory.
-3. Configurar variables de entorno:
+1. Crear un nuevo proyecto desde este repositorio.
+2. Mantener la raiz del repositorio como Root Directory.
+3. Vercel leera el `vercel.json` raiz y creara los servicios `frontend` y `backend`.
+
+Configuracion incluida:
+
+```json
+{
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "framework": "nextjs"
+    },
+    "backend": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app"
+    }
+  }
+}
+```
+
+### 3. Configurar variables de entorno
+
+Configurar estas variables en el proyecto Vercel. Si Vercel permite asignarlas por servicio, las variables del backend deben ir al servicio `backend`; `NEXT_PUBLIC_API_URL` pertenece al servicio `frontend`.
+
+Backend:
 
 ```text
 APP_NAME=Techeande TelcoBot AI
 ENVIRONMENT=production
 SECRET_KEY=<valor-largo-y-aleatorio>
 ACCESS_TOKEN_EXPIRE_MINUTES=720
-CORS_ORIGINS=https://<tu-frontend>.vercel.app
+CORS_ORIGINS=https://<tu-proyecto>.vercel.app
 DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:PORT/DB_NAME
 SEED_DEMO_DATA=false
 OPENAI_API_KEY=<opcional>
@@ -253,47 +278,63 @@ WHATSAPP_PHONE_NUMBER_ID=<opcional>
 WHATSAPP_GRAPH_API_VERSION=v20.0
 ```
 
-4. Desplegar.
-5. Validar:
+Frontend:
 
 ```text
-https://<tu-backend>.vercel.app/health
+NEXT_PUBLIC_API_URL=
 ```
 
-### 3. Desplegar frontend en Vercel
-
-En Vercel:
-
-1. Importar el mismo repositorio.
-2. Elegir `frontend` como Root Directory.
-3. Configurar variables:
+Con `NEXT_PUBLIC_API_URL` vacio, el frontend llama a `/api/...` en el mismo dominio y las rewrites del `vercel.json` envian esas peticiones al backend. Si despliegas el backend en otro dominio, usar:
 
 ```text
 NEXT_PUBLIC_API_URL=https://<tu-backend>.vercel.app
 ```
 
-4. Desplegar.
-5. Probar login con el usuario demo o con usuarios creados en tu base.
+### 4. Desplegar y validar
 
-### 4. Actualizar CORS
-
-Cuando Vercel entregue la URL final del frontend, actualizar `CORS_ORIGINS` en el backend:
+Despues del deploy, validar:
 
 ```text
-CORS_ORIGINS=https://<tu-frontend>.vercel.app,https://<tu-dominio-produccion.com>
+https://<tu-proyecto>.vercel.app/health
+https://<tu-proyecto>.vercel.app/
+https://<tu-proyecto>.vercel.app/chat
 ```
 
-Despues redeployar el backend.
+Probar login demo:
+
+```text
+Email: admin@techeande.demo
+Password: Demo12345!
+```
 
 ### 5. Configurar WhatsApp Cloud API
 
 Webhook de verificacion y recepcion:
 
 ```text
-https://<tu-backend>.vercel.app/api/whatsapp/webhook
+https://<tu-proyecto>.vercel.app/api/whatsapp/webhook
 ```
 
 Usar el mismo valor de `WHATSAPP_VERIFY_TOKEN` configurado en Vercel.
+
+### Alternativa: dos proyectos Vercel
+
+Si tu cuenta o flujo de trabajo no usa Vercel Services, tambien puedes desplegar dos proyectos desde el mismo repositorio:
+
+1. `techeande-backend` con Root Directory `backend`.
+2. `techeande-frontend` con Root Directory `frontend`.
+
+En ese modo, configurar en el frontend:
+
+```text
+NEXT_PUBLIC_API_URL=https://<tu-backend>.vercel.app
+```
+
+Y en el backend:
+
+```text
+CORS_ORIGINS=https://<tu-frontend>.vercel.app,https://<tu-dominio-produccion.com>
+```
 
 ## Scripts disponibles
 
