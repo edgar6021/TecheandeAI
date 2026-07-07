@@ -9,7 +9,7 @@ import type {
   User
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
 
 const demoUser: User = {
   id: "demo-user",
